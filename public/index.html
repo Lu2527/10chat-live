@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>10chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="點開就能聊，不用註冊，也不用安裝。">
+<meta property="og:title" content="10chat">
+<meta property="og:description" content="點開就能聊，不用註冊，也不用安裝。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#d6eaf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1d28" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="10chat">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body data-view="boot">
+
+<section id="boot" class="center"><img src="/icon.svg" alt="" width="72" height="72"><p id="boot-text" role="status">連線中…</p></section>
+
+<section id="gone" class="center" hidden>
+  <img src="/icon.svg" alt="" width="72" height="72">
+  <h1>這個連結已經不能用了</h1>
+  <p>對方可能換了新連結。請用其他方式跟對方要新的連結。</p>
+</section>
+
+<section id="login" class="center" hidden>
+  <img src="/icon.svg" alt="" width="72" height="72">
+  <h1>10chat</h1>
+  <p>這裡是站長的入口。如果你是受邀的朋友，請改用對方傳給你的連結。</p>
+  <form id="login-form">
+    <label for="password">管理密碼</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <p id="login-error" class="error" role="alert"></p>
+    <button class="primary">登入</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <aside id="side">
+    <header>
+      <h1>聊天</h1>
+      <button id="btn-settings" class="icon" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    </header>
+    <nav id="rooms" aria-label="朋友"></nav>
+    <div id="no-rooms" hidden>
+      <h2>先加一位朋友</h2>
+      <p>你會拿到一個專屬連結。用簡訊或 Email 傳給他，他點開就能跟你聊。</p>
+    </div>
+    <button id="btn-add" class="primary">新增朋友</button>
+  </aside>
+
+  <main id="chat">
+    <header>
+      <button id="btn-back" class="icon" aria-label="回到朋友列表"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="back-count" class="count" hidden></span></button>
+      <div class="who"><h2 id="chat-name"></h2><p id="chat-status"></p></div>
+      <button id="btn-room" class="icon" aria-label="這位朋友的選項"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+    </header>
+    <div id="notice" hidden><p></p><button id="notice-yes" class="small"></button><button id="notice-no" class="icon" aria-label="關閉提示"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="scroll" tabindex="0" aria-label="對話內容">
+      <button id="older" class="small" hidden>看更早的訊息</button>
+      <div id="intro" hidden></div>
+      <div id="log" role="log" aria-live="polite"></div>
+      <p id="typing" hidden>正在輸入…</p>
+    </div>
+    <button id="to-end" class="small" hidden>有新訊息 ↓</button>
+    <div id="nudge" hidden><span></span><a class="small" href="sms:">傳簡訊提醒</a></div>
+    <form id="composer">
+      <textarea id="text" rows="1" maxlength="4000" placeholder="輸入訊息" aria-label="輸入訊息" enterkeyhint="enter"></textarea>
+      <button id="send" aria-label="傳送" disabled><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11.5L12 5.5l6 6"/></svg></button>
+    </form>
+  </main>
+
+  <div id="pick" class="center"><p>選一位朋友開始聊</p></div>
+</div>
+
+<dialog id="dlg-add">
+  <form method="dialog">
+    <h2>新增朋友</h2>
+    <label for="add-name">朋友的名字（只有你看得到）</label>
+    <input id="add-name" maxlength="30" autocomplete="off" required>
+    <div class="row"><button type="button" class="plain" data-close>取消</button><button class="primary">建立連結</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-link">
+  <h2 id="link-title"></h2>
+  <p>這是他的專屬連結，他點開就能聊，什麼都不用裝。拿到連結的人都看得到你們的對話，所以一人一個，不要貼在公開的地方。</p>
+  <output id="link-url"></output>
+  <div class="row"><button class="plain" data-close>完成</button><button id="link-copy" class="plain">複製連結</button><button id="link-share" class="plain" hidden>其他方式</button><a id="link-sms" class="primary" href="sms:">用簡訊傳給他</a></div>
+</dialog>
+
+<dialog id="dlg-room">
+  <form method="dialog">
+    <h2>朋友選項</h2>
+    <label for="room-name">朋友的名字（只有你看得到）</label>
+    <input id="room-name" maxlength="30" autocomplete="off" required>
+    <div class="row"><button type="button" class="plain" data-close>取消</button><button class="primary">儲存</button></div>
+  </form>
+  <ul class="menu">
+    <li><button id="room-link">顯示他的連結</button></li>
+    <li><button id="room-relink">換新連結<small>舊連結立刻失效，對話會保留</small></button></li>
+    <li><button id="room-drop" class="danger">刪除朋友和全部對話<small>刪掉就救不回來</small></button></li>
+  </ul>
+</dialog>
+
+<dialog id="dlg-sure">
+  <h2 id="sure-title"></h2><p id="sure-text"></p>
+  <div class="row"><button class="plain" data-close>取消</button><button id="sure-yes" class="primary danger"></button></div>
+</dialog>
+
+<dialog id="dlg-settings">
+  <form method="dialog">
+    <h2>設定</h2>
+    <label for="my-name">朋友看到的你的名字</label>
+    <input id="my-name" maxlength="30" autocomplete="off" required>
+    <div class="row"><button type="button" class="plain" data-close>取消</button><button class="primary">儲存</button></div>
+  </form>
+  <ul class="menu">
+    <li><button id="set-push">新訊息通知<small id="push-state"></small></button></li>
+    <li><button id="logout">登出這台裝置</button></li>
+  </ul>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

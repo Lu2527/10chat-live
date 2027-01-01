@@ -1,0 +1,22 @@
+{
+  "name": "10chat-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "10chat：朋友點連結就能用文字即時聊天，不用帳號、不用安裝",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/server.test.mjs"
+  },
+  "cloudflare": {
+    "bindings": {
+      "OWNER_PASSWORD": {
+        "description": "你的管理密碼，至少 10 個字。只有你用，朋友不需要。"
+      }
+    }
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
